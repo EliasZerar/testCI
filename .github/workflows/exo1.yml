@@ -1,0 +1,35 @@
+name: Exo 1 - CI
+
+on:
+  push:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.18.0
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - run: 'npm ci'
+
+      - id: tests
+        run: 'npm test'
+
+      - name: Produire le résumé
+        if: always()
+        run: |
+          echo "## Résultat des tests" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.tests.outcome }}" = "success" ]; then
+            echo "Tous les tests sont passés" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Des tests ont échoué" >> "$GITHUB_STEP_SUMMARY"
+          fi
